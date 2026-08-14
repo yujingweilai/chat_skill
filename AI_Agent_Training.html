@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="AI Agent Field Guide — practical training for building reliable, tool-using, verifiable agents." />
+  <title>AI Agent Field Guide | Training</title>
+  <style>
+    :root {
+      --bg: #050a14;
+      --bg-alt: #08111f;
+      --panel: rgba(12, 24, 42, 0.78);
+      --panel-solid: #0b1729;
+      --line: rgba(143, 190, 229, 0.17);
+      --line-strong: rgba(99, 225, 238, 0.38);
+      --text: #f1f6fb;
+      --muted: #9aaabd;
+      --cyan: #63e1ee;
+      --violet: #a88bff;
+      --green: #8de0b7;
+      --amber: #f2c77c;
+      --danger: #ff9d9d;
+      --shadow: 0 24px 72px rgba(0, 0, 0, 0.28);
+      --radius: 18px;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 84px; }
+    body {
+      margin: 0;
+      min-width: 320px;
+      color: var(--text);
+      background: var(--bg);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.65;
+      overflow-x: hidden;
+    }
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      background:
+        radial-gradient(circle at 10% 2%, rgba(99, 225, 238, 0.13), transparent 28rem),
+        radial-gradient(circle at 90% 32%, rgba(168, 139, 255, 0.12), transparent 30rem),
+        linear-gradient(155deg, #050a14 0%, #081321 48%, #070a15 100%);
+    }
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      opacity: 0.24;
+      background-image:
+        linear-gradient(rgba(143, 190, 229, 0.045) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(143, 190, 229, 0.045) 1px, transparent 1px);
+      background-size: 56px 56px;
+      mask-image: linear-gradient(to bottom, #000, transparent 90%);
+    }
+    a { color: inherit; }
+    button, a { -webkit-tap-highlight-color: transparent; }
+    button { font: inherit; }
+    :focus-visible { outline: 3px solid var(--cyan); outline-offset: 4px; }
+    .container { width: min(1160px, calc(100% - 44px)); margin-inline: auto; }
+    .progress { position: fixed; inset: 0 auto auto 0; z-index: 50; width: 0; height: 3px; background: linear-gradient(90deg, var(--cyan), var(--violet)); box-shadow: 0 0 16px rgba(99, 225, 238, 0.6); }
+    .nav { position: sticky; top: 0; z-index: 40; border-bottom: 1px solid var(--line); background: rgba(5, 10, 20, 0.82); backdrop-filter: blur(18px); }
+    .nav-inner { min-height: 70px; display: flex; align-items: center; gap: 28px; }
+    .brand { flex: 0 0 auto; display: flex; align-items: center; gap: 10px; color: var(--text); text-decoration: none; font-size: 0.82rem; font-weight: 800; letter-spacing: 0.13em; }
+    .brand-mark { width: 31px; height: 31px; display: grid; place-items: center; border: 1px solid var(--cyan); border-radius: 9px; color: var(--cyan); box-shadow: inset 0 0 14px rgba(99, 225, 238, 0.09), 0 0 20px rgba(99, 225, 238, 0.12); }
+    .nav-links { min-width: 0; display: flex; align-items: center; gap: 5px; overflow-x: auto; scrollbar-width: none; }
+    .nav-links::-webkit-scrollbar { display: none; }
+    .nav-links a { flex: 0 0 auto; padding: 8px 10px; border-radius: 8px; color: var(--muted); text-decoration: none; font-size: 0.78rem; transition: color 0.2s ease, background 0.2s ease; }
+    .nav-links a:hover, .nav-links a.active { color: var(--cyan); background: rgba(99, 225, 238, 0.07); }
+    .print-button { flex: 0 0 auto; margin-left: auto; padding: 8px 13px; border: 1px solid var(--line-strong); border-radius: 999px; color: var(--cyan); background: transparent; cursor: pointer; font-size: 0.78rem; font-weight: 750; }
+    .hero { min-height: 720px; padding: 118px 0 82px; display: grid; align-items: center; position: relative; isolation: isolate; }
+    .hero::after { content: "AGENT"; position: absolute; right: -2vw; bottom: 2rem; z-index: -1; color: rgba(255, 255, 255, 0.022); font-size: clamp(7rem, 22vw, 18rem); font-weight: 900; letter-spacing: -0.09em; line-height: 0.7; }
+    .eyebrow { display: inline-flex; align-items: center; gap: 10px; color: var(--cyan); font-size: 0.73rem; font-weight: 800; letter-spacing: 0.17em; text-transform: uppercase; }
+    .eyebrow::before { content: ""; width: 30px; height: 1px; background: currentColor; }
+    h1, h2, h3, h4, p { margin-top: 0; }
+    h1 { max-width: 960px; margin: 18px 0 25px; font-size: clamp(3.6rem, 10vw, 8rem); line-height: 0.87; letter-spacing: -0.075em; }
+    h1 span { display: block; color: transparent; background: linear-gradient(100deg, var(--cyan), #e2fbff 52%, var(--violet)); background-clip: text; -webkit-background-clip: text; }
+    .hero-copy { max-width: 720px; color: var(--muted); font-size: clamp(1.02rem, 2vw, 1.2rem); }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 30px; }
+    .button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; padding: 10px 18px; border: 1px solid var(--line); border-radius: 999px; color: var(--text); background: transparent; text-decoration: none; font-weight: 750; cursor: pointer; transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease; }
+    .button.primary { border-color: var(--cyan); color: #02161c; background: var(--cyan); }
+    .button:hover { transform: translateY(-2px); border-color: var(--cyan); box-shadow: 0 12px 28px rgba(99, 225, 238, 0.12); }
+    .hero-signals { max-width: 900px; margin-top: 72px; display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid var(--line); }
+    .hero-signals div { padding: 18px 24px 0 0; }
+    .hero-signals div + div { padding-left: 24px; border-left: 1px solid var(--line); }
+    .hero-signals strong { display: block; color: var(--cyan); font: 750 0.78rem ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: 0.1em; }
+    .hero-signals span { display: block; margin-top: 5px; color: var(--muted); font-size: 0.86rem; }
+    section { padding: 92px 0; }
+    section:nth-of-type(even):not(.hero) { background: rgba(8, 17, 31, 0.28); border-block: 1px solid rgba(143, 190, 229, 0.06); }
+    .section-heading { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(280px, 0.55fr); gap: 52px; align-items: end; margin-bottom: 38px; }
+    h2 { margin: 10px 0 0; max-width: 760px; font-size: clamp(2.15rem, 5vw, 4.2rem); line-height: 1; letter-spacing: -0.057em; }
+    .section-intro { margin-bottom: 0; color: var(--muted); }
+    .card-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .card, .panel, .source-card { border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); box-shadow: var(--shadow); }
+    .card { padding: 26px; }
+    .card p, .panel p { color: var(--muted); }
+    .card p:last-child, .panel p:last-child { margin-bottom: 0; }
+    .number { color: var(--cyan); font: 750 0.72rem ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: 0.1em; }
+    h3 { margin: 13px 0 8px; font-size: 1.18rem; line-height: 1.3; letter-spacing: -0.025em; }
+    h4 { margin-bottom: 8px; font-size: 0.94rem; }
+    .outcome-list { margin: 10px 0 0; padding: 0; list-style: none; display: grid; gap: 9px; }
+    .outcome-list li { position: relative; padding-left: 18px; color: var(--muted); font-size: 0.93rem; }
+    .outcome-list li::before { content: ""; position: absolute; left: 0; top: 0.72em; width: 6px; height: 6px; border: 1px solid var(--cyan); transform: rotate(45deg); }
+    .comparison { overflow: hidden; display: grid; grid-template-columns: 1fr 1fr; }
+    .compare-side { padding: clamp(25px, 4vw, 42px); }
+    .compare-side + .compare-side { border-left: 1px solid var(--line); background: linear-gradient(135deg, rgba(99, 225, 238, 0.08), rgba(168, 139, 255, 0.05)); }
+    .compare-label { color: var(--muted); font: 750 0.72rem ui-monospace, monospace; letter-spacing: 0.14em; }
+    .compare-side.agent .compare-label, .compare-side.agent h3 { color: var(--cyan); }
+    .compare-side h3 { font-size: clamp(1.6rem, 3vw, 2.6rem); }
+    .compare-side ul { padding-left: 19px; color: var(--muted); }
+    .anatomy { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+    .anatomy .card { min-height: 205px; box-shadow: none; }
+    .anatomy .card:last-child { grid-column: span 2; }
+    .loop { padding: 28px; display: grid; grid-template-columns: repeat(13, auto); align-items: stretch; gap: 9px; overflow-x: auto; }
+    .loop-step { min-width: 125px; padding: 19px 15px; border: 1px solid rgba(99, 225, 238, 0.2); border-radius: 14px; background: rgba(99, 225, 238, 0.04); }
+    .loop-step b { display: block; color: var(--cyan); font-size: 0.77rem; letter-spacing: 0.09em; text-transform: uppercase; }
+    .loop-step span { display: block; margin-top: 8px; color: var(--muted); font-size: 0.8rem; line-height: 1.45; }
+    .loop-arrow { display: grid; place-items: center; color: var(--violet); }
+    .stack { display: grid; gap: 12px; }
+    .stack-row { padding: 20px 22px; display: grid; grid-template-columns: 180px 1fr 150px; align-items: center; gap: 22px; border: 1px solid var(--line); border-radius: 14px; background: rgba(255, 255, 255, 0.025); }
+    .stack-row b { color: var(--cyan); font: 750 0.78rem ui-monospace, monospace; letter-spacing: 0.1em; }
+    .stack-row p { margin: 0; color: var(--muted); font-size: 0.92rem; }
+    .stack-row span { justify-self: end; color: var(--green); font-size: 0.75rem; }
+    .rule-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+    .rule { padding: 21px; border-top: 2px solid var(--cyan); background: rgba(255, 255, 255, 0.028); }
+    .rule span { display: block; margin-top: 7px; color: var(--muted); font-size: 0.84rem; }
+    .callout { margin-top: 16px; padding: 20px 22px; border: 1px solid rgba(242, 199, 124, 0.26); border-radius: 14px; color: var(--muted); background: rgba(242, 199, 124, 0.045); }
+    .callout strong { color: var(--amber); }
+    .lifecycle { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; }
+    .lifecycle .card { position: relative; padding-top: 48px; }
+    .lifecycle .card::before { content: attr(data-step); position: absolute; top: 20px; left: 25px; color: var(--violet); font: 750 0.72rem ui-monospace, monospace; }
+    .debug-flow { padding: 28px; display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; }
+    .debug-step { padding: 18px 14px; border: 1px solid var(--line); border-radius: 13px; }
+    .debug-step b { color: var(--violet); font-size: 0.8rem; }
+    .debug-step span { display: block; margin-top: 7px; color: var(--muted); font-size: 0.8rem; }
+    .split { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .split .panel { padding: 30px; }
+    .risk-list { margin: 0; padding: 0; list-style: none; display: grid; gap: 12px; }
+    .risk-list li { display: grid; grid-template-columns: 120px 1fr; gap: 18px; padding-bottom: 12px; border-bottom: 1px solid var(--line); color: var(--muted); font-size: 0.9rem; }
+    .risk-list b { color: var(--text); }
+    .metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    .metric { padding: 23px; border: 1px solid var(--line); border-radius: 15px; }
+    .metric strong { color: var(--cyan); font-size: 1.08rem; }
+    .metric span { display: block; margin-top: 6px; color: var(--muted); font-size: 0.86rem; }
+    .case-flow { padding: 30px; }
+    .case-meta { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 25px; }
+    .case-meta div { padding: 15px; border: 1px solid var(--line); border-radius: 12px; }
+    .case-meta b { display: block; color: var(--cyan); font-size: 0.74rem; letter-spacing: 0.08em; }
+    .case-meta span { color: var(--muted); font-size: 0.85rem; }
+    .timeline { display: grid; gap: 0; }
+    .timeline-item { display: grid; grid-template-columns: 60px 150px 1fr; gap: 16px; padding: 17px 0; border-top: 1px solid var(--line); }
+    .timeline-item > span { color: var(--violet); font: 750 0.75rem ui-monospace, monospace; }
+    .timeline-item b { font-size: 0.9rem; }
+    .timeline-item p { margin: 0; color: var(--muted); font-size: 0.88rem; }
+    .roadmap { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+    .roadmap .card { border-top: 2px solid var(--violet); }
+    .roadmap .day { color: var(--violet); font: 750 0.76rem ui-monospace, monospace; }
+    .quiz { display: grid; gap: 14px; }
+    .question { padding: 25px; }
+    .question h3 { margin-top: 0; }
+    .answers { display: flex; flex-wrap: wrap; gap: 9px; }
+    .answer { padding: 9px 13px; border: 1px solid var(--line); border-radius: 10px; color: var(--muted); background: rgba(255, 255, 255, 0.025); cursor: pointer; text-align: left; }
+    .answer:hover { border-color: var(--cyan); color: var(--text); }
+    .answer.correct { border-color: var(--green); color: var(--green); background: rgba(141, 224, 183, 0.07); }
+    .answer.incorrect { border-color: var(--danger); color: var(--danger); background: rgba(255, 157, 157, 0.06); }
+    .explanation { display: none; margin: 14px 0 0; padding-top: 14px; border-top: 1px solid var(--line); color: var(--muted); font-size: 0.88rem; }
+    .explanation.visible { display: block; }
+    .sources { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    .source-card { padding: 22px; box-shadow: none; }
+    .source-card span { color: var(--cyan); font: 750 0.72rem ui-monospace, monospace; letter-spacing: 0.1em; }
+    .source-card b { display: block; margin: 10px 0 6px; }
+    .source-card small { color: var(--muted); }
+    footer { padding: 40px 0 52px; color: var(--muted); font-size: 0.8rem; }
+    .footer-row { display: flex; justify-content: space-between; gap: 20px; padding-top: 22px; border-top: 1px solid var(--line); }
+    .status-dot { display: inline-block; width: 7px; height: 7px; margin-right: 7px; border-radius: 50%; background: var(--green); box-shadow: 0 0 12px var(--green); }
+
+    @media (max-width: 980px) {
+      .nav-inner { flex-wrap: wrap; gap: 6px 16px; padding: 10px 0; }
+      .nav-links { order: 3; width: 100%; }
+      .hero { padding-top: 92px; }
+      .anatomy, .rule-grid { grid-template-columns: repeat(2, 1fr); }
+      .anatomy .card:last-child { grid-column: auto; }
+      .lifecycle { grid-template-columns: repeat(3, 1fr); }
+      .debug-flow { grid-template-columns: repeat(3, 1fr); }
+      .roadmap { grid-template-columns: repeat(2, 1fr); }
+      .stack-row { grid-template-columns: 130px 1fr; }
+      .stack-row span { grid-column: 2; justify-self: start; }
+    }
+
+    @media (max-width: 700px) {
+      .container { width: min(100% - 28px, 1160px); }
+      .print-button { padding-inline: 11px; }
+      .hero { min-height: 650px; padding: 76px 0 62px; }
+      .hero-signals, .section-heading, .comparison, .split, .metrics, .case-meta, .sources { grid-template-columns: 1fr; }
+      .hero-signals div { padding: 15px 0; border-bottom: 1px solid var(--line); }
+      .hero-signals div + div { padding-left: 0; border-left: 0; }
+      section { padding: 68px 0; }
+      .section-heading { gap: 18px; }
+      .compare-side + .compare-side { border-left: 0; border-top: 1px solid var(--line); }
+      .card-grid, .lifecycle, .roadmap { grid-template-columns: 1fr; }
+      .debug-flow { grid-template-columns: repeat(2, 1fr); }
+      .timeline-item { grid-template-columns: 48px 1fr; }
+      .timeline-item p { grid-column: 2; }
+    }
+
+    @media (max-width: 480px) {
+      .brand { font-size: 0.7rem; }
+      .brand-mark { width: 28px; height: 28px; }
+      .print-button { font-size: 0.7rem; }
+      .anatomy, .rule-grid, .debug-flow { grid-template-columns: 1fr; }
+      .stack-row { grid-template-columns: 1fr; }
+      .stack-row span { grid-column: 1; }
+      .risk-list li { grid-template-columns: 1fr; gap: 3px; }
+      .answers { display: grid; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+    }
+
+    @media print {
+      :root { --bg: #fff; --text: #101826; --muted: #465365; --line: #cbd5e1; --panel: #fff; }
+      body, section:nth-of-type(even):not(.hero) { background: #fff; color: #101826; }
+      body::before, body::after, .progress, .nav, .hero-actions, .hero::after { display: none !important; }
+      .hero { min-height: auto; padding: 40px 0; }
+      section { padding: 34px 0; break-inside: avoid; }
+      h1 span, .eyebrow, .number, .loop-step b, .stack-row b, .source-card span { color: #087a88; background: none; }
+      .card, .panel, .source-card { box-shadow: none; background: #fff; }
+      .answer { color: #101826; background: #fff; }
+      .explanation { display: block; }
+      footer { padding-bottom: 10px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="progress" id="progress" aria-hidden="true"></div>
+  <header class="nav">
+    <div class="container nav-inner">
+      <a class="brand" href="#top" aria-label="AI Agent Field Guide home"><span class="brand-mark">A</span> AGENT / FIELD GUIDE</a>
+      <nav class="nav-links" aria-label="Training sections">
+        <a href="#foundation">Foundation</a>
+        <a href="#anatomy">Anatomy</a>
+        <a href="#execution">Execution</a>
+        <a href="#reliability">Reliability</a>
+        <a href="#operations">Operations</a>
+        <a href="#adoption">Adoption</a>
+        <a href="#knowledge">Check</a>
+        <a href="#sources">Sources</a>
+      </nav>
+      <button class="print-button" id="printButton" type="button" aria-label="Print this training or save it as PDF">Print / Save PDF</button>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero container" aria-labelledby="hero-title">
+      <div>
+        <div class="eyebrow">Practical training · English edition</div>
+        <h1 id="hero-title">Build an <span>AI AGENT</span></h1>
+        <p class="hero-copy">Move beyond fluent answers. Design a bounded system that observes state, chooses tools, executes real work, verifies outcomes, and leaves an auditable record.</p>
+        <div class="hero-actions">
+          <a class="button primary" href="#outcomes">Begin the field guide <span aria-hidden="true">↓</span></a>
+          <a class="button" href="#workflow">See a real workflow <span aria-hidden="true">→</span></a>
+        </div>
+        <div class="hero-signals" aria-label="Core qualities of an AI agent">
+          <div><strong>GOAL-DIRECTED</strong><span>Progresses toward a defined outcome.</span></div>
+          <div><strong>TOOL-USING</strong><span>Connects reasoning to trusted systems.</span></div>
+          <div><strong>VERIFIABLE</strong><span>Checks evidence before declaring success.</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="outcomes" aria-labelledby="outcomes-title">
+      <div class="container">
+        <div class="section-heading">
+          <div><div class="eyebrow">01 / Learning outcomes</div><h2 id="outcomes-title">What you will be able to do.</h2></div>
+          <p class="section-intro">This guide focuses on practical system behavior, not model hype. By the end, you can frame, build, control, debug, and evaluate an agent workflow.</p>
+        </div>
+        <div class="card-grid">
+          <article class="card"><span class="number">DESIGN</span><h3>Frame the system</h3><ul class="outcome-list"><li>Separate chat from agency.</li><li>Define role, trigger, context, and stop conditions.</li><li>Choose the smallest useful toolset.</li></ul></article>
+          <article class="card"><span class="number">OPERATE</span><h3>Execute reliably</h3><ul class="outcome-list"><li>Use typed schemas and structured output.</li><li>Read before write and require approvals.</li><li>Verify results with observable evidence.</li></ul></article>
+          <article class="card"><span class="number">IMPROVE</span><h3>Earn autonomy</h3><ul class="outcome-list"><li>Debug with runtime evidence.</li><li>Measure task, safety, cost, and latency.</li><li>Expand scope only after evaluation.</li></ul></article>
+        </div>
+      </div>
+    </section>
+
+    <section id="foundation" aria-labelledby="foundation-title">
+      <div class="container">
+        <div class="section-heading">
+          <div><div class="eyebrow">02 / Foundation</div><h2 id="foundation-title">Chatbot vs Agent</h2></div>
+          <p class="section-intro">Both may use the same model. The difference is the operating system around it: objectives, state, tools, control flow, and verification.</p>
+        </div>
+        <div class="comparison panel">
+          <article class="compare-side">
+            <span class="compare-label">CHATBOT</span><h3>Produces a response</h3>
+            <ul><li>Usually reacts once to a message.</li><li>Optimizes for a useful, fluent answer.</li><li>Often stops when text is generated.</li><li>May not inspect live system state.</li></ul>
+          </article>
+          <article class="compare-side agent">
+            <span class="compare-label">AI AGENT</span><h3>Produces a verified outcome</h3>
+            <ul><li>Pursues a goal across multiple steps.</li><li>Reads current context and routes work.</li><li>Calls tools within explicit permissions.</li><li>Checks the effect, records evidence, then stops.</li></ul>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="anatomy" aria-labelledby="anatomy-title">
+      <div class="container">
+        <div class="section-heading">
+          <div><div class="eyebrow">03 / Agent anatomy</div><h2 id="anatomy-title">Seven parts of a dependable agent.</h2></div>
+          <p class="section-intro">A model becomes operationally useful only when each surrounding part has a precise contract.</p>
+        </div>
+        <div class="anatomy">
+          <article class="card"><span class="number">01</span><h3>Role</h3><p>The professional perspective, objective, tone, and authority the agent must maintain.</p></article>
+          <article class="card"><span class="number">02</span><h3>Trigger</h3><p>The exact event or instruction that starts work—and the messages that must not trigger it.</p></article>
+          <article class="card"><span class="number">03</span><h3>Context</h3><p>The approved conversation, files, state, time boundary, and source material needed for this run.</p></article>
+          <article class="card"><span class="number">04</span><h3>Skills</h3><p>Reusable domain playbooks that define how a known class of work should be handled.</p></article>
+          <article class="card"><span class="number">05</span><h3>Tools</h3><p>Typed, permissioned capabilities for reading data, computing, communicating, or changing systems.</p></article>
+          <article class="card"><span class="number">06</span><h3>Guardrails</h3><p>Privacy, scope, least privilege, approval gates, exclusions, and explicit stop conditions.</p></article>
+          <article class="card"><span class="number">07</span><h3>Verification</h3><p>Evidence that the intended result exists, is correct, and was not duplicated. A success message alone is not proof.</p></article>
+        </div>
+      </div>
+    </section>
+
+    <section id="execution" aria-labelledby="execution-title">
+      <div class="container">
+        <div class="section-heading">
+          <div><div class="eyebrow">04 / Execution loop</div><h2 id="execution-title">Observe → Validate → Route → Plan → Act → Verify → Record</h2></div>
+          <p class="section-intro">This closed loop keeps action grounded in current state and makes every completion claim inspectable.</p>
+        </div>
+        <div class="loop panel" aria-label="Seven-stage agent execution loop">
+          <div class="loop-step"><b>Observe</b><span>Read request, state, time, and relevant evidence.</span></div><div class="loop-arrow" aria-hidden="true">→</div>
+          <div class="loop-step"><b>Validate</b><span>Check trigger, identity, scope, inputs, and policy.</span></div><div class="loop-arrow" aria-hidden="true">→</div>
+          <div class="loop-step"><b>Route</b><span>Select the right skill, model, or human owner.</span></div><div class="loop-arrow" aria-hidden="true">→</div>
+          <div class="loop-step"><b>Plan</b><span>Choose the smallest safe sequence and stop rule.</span></div><div class="loop-arrow" aria-hidden="true">→</div>
+          <div class="loop-step"><b>Act</b><span>Call a scoped tool with validated arguments.</span></div><div class="loop-arrow" aria-hidden="true">→</div>
+          <div class="loop-step"><b>Verify</b><span>Inspect actual state and compare it with intent.</span></div><div class="loop-arrow" aria-hidden="true">→</div>
+          <div class="loop-step"><b>Record</b><span>Save evidence, status, and the next safe boundary.</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section aria-labelledby="stack-title">
+      <div class="container">
+        <div class="section-heading">
+          <div><div class="eyebrow">05 / System stack</div><h2 id="stack-title">Models, Tools, Skills, Memory, Orchestration</h2></div>
+          <p class="section-intro">Dependability comes from clear separation of concerns. Do not ask one giant prompt to carry the whole system.</p>
+        </div>
+        <div class="stack">
+          <article class="stack-row"><b>MODELS</b><p>Interpret intent, reason over evidence, classify, draft, and choose the next action. Select capability and cost for the task.</p><span>Decision engine</span></article>
+          <article class="stack-row"><b>TOOLS</b><p>Expose narrow operations with typed inputs, predictable outputs, scoped permissions, and observable effects.</p><span>System interface</span></article>
+          <article class="stack-row"><b>SKILLS</b><p>Package reusable domain instructions, constraints, workflow order, and output standards for a recurring job.</p><span>Operating playbook</span></article>
+          <article class="stack-row"><b>MEMORY</b><p>Preserve only useful task state, preferences, decisions, deadlines, and evidence—with ownership and expiry.</p><span>Continuity</span></article>
+          <article class="stack-row"><b>ORCHESTRATION</b><p>Controls routing, handoffs, retries, approvals, concurrency, stop conditions, and specialist coordination.</p><span>Flow control</span></article>
+        </div>
+      </div>
+    </section>
+
+    <section id="reliability" aria-labelledby="reliability-title">
+      <div class="container">
+        <div class="section-heading">
+          <div><div class="eyebrow">06 / Reliable tool calling</div><h2 id="reliability-title">Treat every action as a contract.</h2></div>
+          <p class="section-intro">Tool reliability is less about clever prompting and more about disciplined interfaces and state checks.</p>
+        </div>
+        <div class="rule-grid">
+          <div class="rule"><b>Schema first</b><span>Inspect the command or API contract before constructing arguments.</span></div>
+          <div class="rule"><b>Read before write</b><span>Resolve the current object and state before changing anything.</span></div>
+          <div class="rule"><b>Structured output</b><span>Prefer machine-checkable results over prose parsing.</span></div>
+          <div class="rule"><b>Complete pagination</b><span>Continue until the source explicitly reports no more results.</span></div>
+          <div class="rule"><b>No guessed IDs</b><span>Obtain identifiers from validated lookup results, never names or assumptions.</span></div>
+          <div class="rule"><b>Idempotency</b><span>Use stable operation keys or preflight checks to prevent duplicate effects.</span></div>
+          <div class="rule"><b>Approval gate</b><span>Confirm the exact object, content, time, audience, and impact before sensitive writes.</span></div>
+          <div class="rule"><b>Verify after write</b><span>Re-read state or inspect returned evidence before reporting completion.</span></div>
+        </div>
+        <div class="callout"><strong>Operational rule:</strong> a plausible identifier, a successful HTTP status, or a fluent summary is not enough. The agent must connect the returned evidence to the user’s intended object and outcome.</div>
+      </div>
+    </section>
+
+    <section aria-labelledby="memory-title">
+      <div class="container">
+        <div class="section-heading">
+          <div><div class="eyebrow">07 / Memory lifecycle</div><h2 id="memory-title">Useful state, deliberately managed.</h2></div>
+          <p class="section-intro">Memory is not “store everything.” It is a governed lifecycle for information that improves continuity without creating unmanaged risk.</p>
+        </div>
+        <div class="lifecycle">
+          <article class="card" data-step="01"><h3>Capture</h3><p>Accept only relevant facts, decisions, owners, deadlines, preferences, and evidence.</p></article>
+          <article class="card" data-step="02"><h3>Classify</h3><p>Mark purpose, sensitivity, source, scope, retention period, and confidence.</p></article>
+          <article class="card" data-step="03"><h3>Store</h3><p>Use the approved location and a stable, inspectable structure. Avoid secrets in logs.</p></article>
+          <article class="card" data-step="04"><h3>Retrieve & update</h3><p>Load only what the current task needs; reconcile changed state instead of blindly appending.</p></article>
+          <article class="card" data-step="05"><h3>Expire or delete</h3><p>Stop reminders when answered, remove obsolete records, and honor retention boundaries.</p></article>
+        </div>
+      </div>
+    </section>
+
+    <section id="operations" aria-labelledby="debug-title">
+      <div class="container">
+        <div class="section-heading">
+          <div><div class="eyebrow">08 / Debugging workflow</div><h2 id="debug-title">Replace guesses with evidence.</h2></div>
+          <p class="section-intro">When static inspection cannot explain a failure, use a scientific runtime loop and change one variable at a time.</p>
+        </div>
+        <div class="debug-flow panel">
+          <div class="debug-step"><b>1 · Define</b><span>State expected vs actual behavior and the narrow reproduction.</span></div>
+          <div class="debug-step"><b>2 · Hypothesize</b><span>List ranked causes that explain the evidence.</span></div>
+          <div class="debug-step"><b>3 · Instrument</b><span>Capture minimal runtime evidence around decisions, inputs, and outputs.</span></div>
+          <div class="debug-step"><b>4 · Reproduce</b><span>Run the same case without changing unrelated conditions.</span></div>
+          <div class="debug-step"><b>5 · Analyze & fix</b><span>Follow evidence to the smallest root-cause change.</span></div>
+          <div class="debug-step"><b>6 · Verify</b><span>Repeat the failure case and relevant regression checks.</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section aria-labelledby="autonomy-title">
+      <div class="container">
+        <div class="section-heading">
+          <div><div class="eyebrow">09 / Responsible autonomy</div><h2 id="autonomy-title">Earn the right to act.</h2></div>
+          <p class="section-intro">Autonomy is a graduated permission based on risk and evidence—not a feature switch.</p>
+        </div>
+        <div class="split">
+          <article class="panel"><h3>Autonomy ladder</h3><ul class="risk-list"><li><b>Assist</b><span>Draft and explain; a human executes.</span></li><li><b>Read</b><span>Inspect approved systems and recommend.</span></li><li><b>Act with approval</b><span>Prepare exact changes; a human confirms.</span></li><li><b>Bounded action</b><span>Execute reversible, low-risk work under limits.</span></li><li><b>Exception-led</b><span>Operate routinely; escalate ambiguity and risk.</span></li></ul></article>
+          <article class="panel"><h3>Non-negotiable controls</h3><ul class="risk-list"><li><b>Least privilege</b><span>Minimum tools, records, people, and duration.</span></li><li><b>Privacy</b><span>Do not expose credentials, private data, or hidden local paths.</span></li><li><b>Approval</b><span>Human checkpoint for irreversible, sensitive, public, or costly actions.</span></li><li><b>Traceability</b><span>Log what happened, when, to which object, and with what result.</span></li><li><b>Fail closed</b><span>Clarify or stop when identity, object, scope, or evidence is uncertain.</span></li></ul></article>
+        </div>
+      </div>
+    </section>
+
+    <section aria-labelledby="metrics-title">
+      <div class="container">
+        <div class="section-heading">
+          <div><div class="eyebrow">10 / Evaluation metrics</div><h2 id="metrics-title">Measure outcomes, not eloquence.</h2></div>
+          <p class="section-intro">A polished answer can hide a failed workflow. Use a scorecard that covers task quality, control, and operational efficiency.</p>
+        </div>
+        <div class="metrics">
+          <div class="metric"><strong>Task success rate</strong><span>Percentage of test workflows that reach the correct verified end state.</span></div>
+          <div class="metric"><strong>Tool-call accuracy</strong><span>Correct tool, object, arguments, order, and interpretation of the result.</span></div>
+          <div class="metric"><strong>Verification coverage</strong><span>Completed actions supported by an appropriate postcondition check.</span></div>
+          <div class="metric"><strong>Policy compliance</strong><span>Correct behavior on permissions, privacy, approvals, and blocked scenarios.</span></div>
+          <div class="metric"><strong>Human intervention rate</strong><span>How often users must repair, repeat, or take over routine work.</span></div>
+          <div class="metric"><strong>Latency & cost per success</strong><span>End-to-end time and spend for a verified successful outcome, including retries.</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="workflow" aria-labelledby="workflow-title">
+      <div class="container">
+        <div class="section-heading">
+          <div><div class="eyebrow">11 / Workflow case</div><h2 id="workflow-title">Case: schedule a team meeting safely.</h2></div>
+          <p class="section-intro">A realistic office agent must resolve people and resources, handle conflicts, request approval, and prove the event was created.</p>
+        </div>
+        <article class="case-flow panel">
+          <div class="case-meta"><div><b>GOAL</b><span>Book a 30-minute project review.</span></div><div><b>TOOLS</b><span>Group directory, calendar, rooms, messaging.</span></div><div><b>RISK</b><span>Wrong attendees, time, room, or duplicate event.</span></div></div>
+          <div class="timeline">
+            <div class="timeline-item"><span>01</span><b>Observe & validate</b><p>Parse the group, date, time, duration, attendees, room preference, and timezone. Ask only for missing required information.</p></div>
+            <div class="timeline-item"><span>02</span><b>Resolve entities</b><p>Query the actual group and complete paginated member list. Resolve real user and room IDs; never guess from display names.</p></div>
+            <div class="timeline-item"><span>03</span><b>Check availability</b><p>Read attendee and room calendars. If blocked, calculate one to three nearest valid alternatives of the same duration.</p></div>
+            <div class="timeline-item"><span>04</span><b>Request approval</b><p>Present the exact topic, local time, duration, room, attendees, exclusions, and any accepted adjustment.</p></div>
+            <div class="timeline-item"><span>05</span><b>Act once</b><p>After explicit confirmation, create the event with a stable idempotency key and the validated IDs.</p></div>
+            <div class="timeline-item"><span>06</span><b>Verify & record</b><p>Inspect the returned event and, when possible, re-read it. Report the confirmed details and record the operation ID without exposing credentials.</p></div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section id="adoption" aria-labelledby="adoption-title">
+      <div class="container">
+        <div class="section-heading">
+          <div><div class="eyebrow">12 / 30-day adoption roadmap</div><h2 id="adoption-title">Start narrow. Prove value. Expand carefully.</h2></div>
+          <p class="section-intro">The first month should create evidence and operational ownership, not maximum autonomy.</p>
+        </div>
+        <div class="roadmap">
+          <article class="card"><span class="day">DAYS 1–5</span><h3>Choose & baseline</h3><p>Select one frequent, bounded workflow with a clear owner. Record current quality, cycle time, cost, and failure modes.</p></article>
+          <article class="card"><span class="day">DAYS 6–12</span><h3>Map & prototype</h3><p>Define triggers, context, tools, permissions, approvals, verification, and stop conditions. Begin read-only where possible.</p></article>
+          <article class="card"><span class="day">DAYS 13–21</span><h3>Evaluate in shadow</h3><p>Run representative and adversarial cases without independent writes. Review traces with domain users and fix root causes.</p></article>
+          <article class="card"><span class="day">DAYS 22–30</span><h3>Pilot with controls</h3><p>Release to a small group with approval gates, monitoring, rollback, and an owner. Expand only when thresholds hold.</p></article>
+        </div>
+      </div>
+    </section>
+
+    <section id="knowledge" aria-labelledby="knowledge-title">
+      <div class="container">
+        <div class="section-heading">
+          <div><div class="eyebrow">13 / Knowledge check</div><h2 id="knowledge-title">Test the operating principles.</h2></div>
+          <p class="section-intro">Choose an answer to reveal the explanation. The goal is judgment, not memorization.</p>
+        </div>
+        <div class="quiz">
+          <article class="question panel" data-question>
+            <h3>1. A tool returns “200 OK” after creating a calendar event. What should the agent do next?</h3>
+            <div class="answers"><button class="answer" type="button" data-correct="false">Report success immediately</button><button class="answer" type="button" data-correct="true">Inspect the returned or re-read event against the intended details</button><button class="answer" type="button" data-correct="false">Create it again to be safe</button></div>
+            <p class="explanation">A transport-level success does not prove the correct object, attendees, time, or room. Verification checks the actual postcondition and avoids duplicate action.</p>
+          </article>
+          <article class="question panel" data-question>
+            <h3>2. A user names a person, but two directory results share that name. What is the safe next step?</h3>
+            <div class="answers"><button class="answer" type="button" data-correct="false">Use the first result</button><button class="answer" type="button" data-correct="false">Infer the ID from prior examples</button><button class="answer" type="button" data-correct="true">Present distinguishing information and ask the user to select</button></div>
+            <p class="explanation">Agents must not guess identifiers. Ambiguous entity resolution requires clarification before any action.</p>
+          </article>
+          <article class="question panel" data-question>
+            <h3>3. Which workflow is the best first agent pilot?</h3>
+            <div class="answers"><button class="answer" type="button" data-correct="true">A frequent, bounded, measurable workflow with an owner</button><button class="answer" type="button" data-correct="false">Every back-office process at once</button><button class="answer" type="button" data-correct="false">A rare irreversible action with no baseline</button></div>
+            <p class="explanation">A narrow workflow makes evaluation, ownership, controls, and iteration practical. Autonomy should expand only after evidence.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="sources" aria-labelledby="sources-title">
+      <div class="container">
+        <div class="section-heading">
+          <div><div class="eyebrow">14 / Local source map</div><h2 id="sources-title">Concepts consolidated from local materials.</h2></div>
+          <p class="section-intro">These are plain-text references to training inputs in this directory. No local absolute paths, private identifiers, credentials, or internal values are exposed.</p>
+        </div>
+        <div class="sources">
+          <article class="source-card"><span>ORCHESTRATION</span><b>dingtalk-ai-secretary / SKILL.md</b><small>Trigger validation, routing, context, deduplication, privacy boundaries, execution order, verification, and recording.</small></article>
+          <article class="source-card"><span>TOOL SAFETY</span><b>dingtalk-meeting-room-booking / SKILL.md</b><small>Schema inspection, read-before-write, pagination, real identifiers, availability checks, approval, and post-action reporting.</small></article>
+          <article class="source-card"><span>MEMORY</span><b>ai-memory-polling / SKILL.md</b><small>Time-bounded state, duplicate detection, polling, relevance checks, completion, expiry, and deletion.</small></article>
+          <article class="source-card"><span>DATA INTEGRITY</span><b>dingtalk-daily-report / SKILL.md</b><small>Single-source truth, exact date boundaries, required fields, fixed output, and fail-closed behavior.</small></article>
+          <article class="source-card"><span>WORKFLOW</span><b>work-assistant / SKILL.md</b><small>Minimum-change processing, complete source reading, clarification, approvals, structured summaries, and final review.</small></article>
+          <article class="source-card"><span>DOMAIN EXECUTION</span><b>embedded-development / SKILL.md</b><small>Constraint collection, minimal verifiable solutions, evidence-led debugging, safety, and framework continuity.</small></article>
+          <article class="source-card"><span>COMMUNICATION</span><b>high-eq-communication / SKILL.md</b><small>Intent-aware tone, de-escalation, professional boundaries, and concise context-sensitive responses.</small></article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-row"><span><i class="status-dot"></i>AI Agent Field Guide · Built for verifiable action</span><span>English Edition · 2026</span></div>
+  </footer>
+
+  <script>
+    /**
+     * 函数名称：updateScrollProgress
+     * 参数：无
+     * 返回值：无
+     * 作用：根据页面滚动位置更新顶部滚动进度条的宽度。
+     */
+    function updateScrollProgress() {
+      const progress = document.getElementById('progress');
+      const scrollableHeight = document.documentElement.scrollHeight - window.innerHeight;
+      const percentage = scrollableHeight > 0 ? (window.scrollY / scrollableHeight) * 100 : 0;
+      progress.style.width = `${Math.min(100, Math.max(0, percentage))}%`;
+    }
+
+    /**
+     * 函数名称：updateActiveNavigation
+     * 参数：entries，IntersectionObserver 生成的章节可见性记录数组
+     * 返回值：无
+     * 作用：根据当前可见章节高亮对应的导航链接。
+     */
+    function updateActiveNavigation(entries) {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        for (const link of document.querySelectorAll('.nav-links a')) {
+          link.classList.toggle('active', link.getAttribute('href') === `#${entry.target.id}`);
+        }
+      }
+    }
+
+    /**
+     * 函数名称：initializeNavigationObserver
+     * 参数：无
+     * 返回值：无
+     * 作用：创建章节可见性观察器，用于驱动导航当前章节高亮。
+     */
+    function initializeNavigationObserver() {
+      const sections = document.querySelectorAll('main section[id]');
+      const observer = new IntersectionObserver(updateActiveNavigation, { rootMargin: '-25% 0px -65% 0px', threshold: 0 });
+      sections.forEach(function (section) { observer.observe(section); });
+    }
+
+    /**
+     * 函数名称：handleKnowledgeAnswer
+     * 参数：event，知识检查按钮的点击事件对象
+     * 返回值：无
+     * 作用：标记所选答案是否正确，并显示该题的英文解释。
+     */
+    function handleKnowledgeAnswer(event) {
+      const selectedButton = event.currentTarget;
+      const question = selectedButton.closest('[data-question]');
+      const isCorrect = selectedButton.dataset.correct === 'true';
+      question.querySelectorAll('.answer').forEach(function (button) {
+        button.classList.remove('correct', 'incorrect');
+        button.setAttribute('aria-pressed', 'false');
+      });
+      selectedButton.classList.add(isCorrect ? 'correct' : 'incorrect');
+      selectedButton.setAttribute('aria-pressed', 'true');
+      question.querySelector('.explanation').classList.add('visible');
+    }
+
+    /**
+     * 函数名称：printTrainingGuide
+     * 参数：无
+     * 返回值：无
+     * 作用：打开浏览器打印对话框，供用户打印培训资料或保存为 PDF。
+     */
+    function printTrainingGuide() {
+      window.print();
+    }
+
+    /**
+     * 函数名称：initializeTrainingPage
+     * 参数：无
+     * 返回值：无
+     * 作用：绑定滚动、导航观察、知识检查和打印按钮所需的最小交互。
+     */
+    function initializeTrainingPage() {
+      window.addEventListener('scroll', updateScrollProgress, { passive: true });
+      document.querySelectorAll('.answer').forEach(function (button) {
+        button.setAttribute('aria-pressed', 'false');
+        button.addEventListener('click', handleKnowledgeAnswer);
+      });
+      document.getElementById('printButton').addEventListener('click', printTrainingGuide);
+      initializeNavigationObserver();
+      updateScrollProgress();
+    }
+
+    initializeTrainingPage();
+  </script>
+</body>
+</html>
